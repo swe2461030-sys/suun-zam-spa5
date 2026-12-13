@@ -1,0 +1,12 @@
+import { renderPageLayout } from "../layouts/pageLayout.js";
+import { t } from "../i18n/i18n.js";
+const foods = [{id:"airag",name:"Айраг",kcal:45,protein:2.1,fat:1.5,carb:5.0},{id:"tarag",name:"Тараг",kcal:62,protein:3.5,fat:3.2,carb:4.7},{id:"aaruul",name:"Ааруул",kcal:330,protein:18,fat:7,carb:48},{id:"urum",name:"Өрөм",kcal:290,protein:3,fat:30,carb:3},{id:"shar-tos",name:"Шар тос",kcal:880,protein:0.2,fat:99,carb:0}];
+export function renderNutritionPage(){
+ const app=document.getElementById("app");
+ app.innerHTML=renderPageLayout({id:"nutrition",title:t("nutrition.title"),subtitle:t("nutrition.subtitle"),content:`
+ <div class="nutrition-intro panel"><div><span class="eyebrow">СҮҮН ЗАМ · МЭДЭЭЛЭЛ</span><h2>Цагаан идээний шим тэжээлийг таньж мэдье</h2><p>Доорх үзүүлэлтүүд нь сургалтын зориулалттай ойролцоо жишээ утгууд бөгөөд үйлдвэрлэгчийн шошгыг орлохгүй.</p></div><div class="nutrition-icon">🥛</div></div>
+ <div class="panel calculator"><label for="foodSelect">Бүтээгдэхүүн сонгох</label><select id="foodSelect">${foods.map(f=>`<option value="${f.id}">${f.name}</option>`).join("")}</select><label for="grams">Хэмжээ (г / мл)</label><input id="grams" type="number" min="1" max="2000" value="100"><div class="nutrition-results" id="nutritionResults"></div></div>
+ <div class="panel"><h3>Харьцуулсан мэдээлэл (100 г / 100 мл)</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Бүтээгдэхүүн</th><th>ккал</th><th>Уураг (г)</th><th>Өөх тос (г)</th><th>Нүүрс ус (г)</th></tr></thead><tbody>${foods.map(f=>`<tr><td>${f.name}</td><td>${f.kcal}</td><td>${f.protein}</td><td>${f.fat}</td><td>${f.carb}</td></tr>`).join("")}</tbody></table></div></div>`});
+ const select=document.getElementById("foodSelect"), grams=document.getElementById("grams"), out=document.getElementById("nutritionResults");
+ function update(){const f=foods.find(x=>x.id===select.value)||foods[0], factor=Math.max(0,Number(grams.value)||0)/100;out.innerHTML=`<div class="result-main"><strong>${f.name}</strong><span>${Math.round(f.kcal*factor)} <small>ккал</small></span></div><div class="result-stats"><div><small>Уураг</small><b>${(f.protein*factor).toFixed(1)} г</b></div><div><small>Өөх тос</small><b>${(f.fat*factor).toFixed(1)} г</b></div><div><small>Нүүрс ус</small><b>${(f.carb*factor).toFixed(1)} г</b></div></div>`;}select.addEventListener("change",update);grams.addEventListener("input",update);update();
+}
